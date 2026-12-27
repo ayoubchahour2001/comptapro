@@ -1,0 +1,65 @@
+# Déploiement de base : PostgreSQL + Django + Nginx (+ sauvegardes quotidiennes).
+# En production, ajouter le fichier docker-compose.prod.yml (HTTPS automatique via Caddy) :
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+
+  # Sauvegarde PostgreSQL quotidienne, conservation ${BACKUP_RETENTION_DAYS} jours (§23).
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      RETENTION: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/comptabilite_$$(date +%Y%m%d_%H%M%S).dump
+          pg_dump -Fc -f "$$f" && echo "Sauvegarde OK : $$f" || echo "ÉCHEC de la sauvegarde"
+          find /backups -name 'comptabilite_*.dump' -mtime +$$RETENTION -delete
+          sleep 86400
+        done
+
+volumes:
+  pgdata:

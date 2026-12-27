@@ -1,0 +1,23 @@
+.env
+backups/*.dump
+__pycache__/
+*.pyc
+node_modules/
+dist/
+backend/staticfiles/
+backend/db.sqlite3
+
+# Environnements et fichiers locaux
+.venv/
+backend/.venv/
+.DS_Store
+.dist/
+
+# Bases de données et sauvegardes (données comptables : jamais sur GitHub)
+*.sqlite3
+*.sqlite3.*
+backups/*
+!backups/.gitkeep
+
+# Documents générés
+Claude outputs/
