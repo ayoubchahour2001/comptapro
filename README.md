@@ -1,3 +1,41 @@
+# ComptaPro
+
+Multi-company accounting web app for Moroccan businesses, based on the national chart of accounts (CGNC). It covers the full cycle: journal entries, VAT, general ledger, trial balance, balance sheet and income statement.
+
+![Dashboard with demo data](docs/dashboard.png)
+
+**Main features**
+
+- Several companies and fiscal years, with five user profiles and permissions per company
+- Journal entries with real-time balance checks, validation and reversal
+- Excel and CSV import with an error report per line, and Excel and PDF export
+- VAT invoices and VAT returns, bank and account reconciliation, simple payroll
+- Audit history that cannot be edited
+
+| Trial balance | Journals |
+|---|---|
+| ![Trial balance](docs/balance.png) | ![Journals](docs/journaux.png) |
+
+**Built with:** Python, Django, Django REST Framework, React, TypeScript, PostgreSQL and Docker. The backend has 110 automated tests.
+
+**Try it quickly without PostgreSQL**
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export DJANGO_DEBUG=1 DB_ENGINE=sqlite
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+In a second terminal: `cd frontend && npm install && npm run dev`, then open http://localhost:5173.
+
+The full documentation below is in French, because the app is made for Moroccan accountants.
+
+---
+
 # ComptaPro — Application web de comptabilité (Maroc)
 
 Application de comptabilité multi-sociétés inspirée d'EBP, conforme au cahier des charges v1.0.
